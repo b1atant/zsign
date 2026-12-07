@@ -123,12 +123,16 @@ Options:
   -C, --check             Check certificate validity and OCSP status
   -x, --metadata          Extract metadata and icon to directory
   -R, --rm_provision      Remove provisioning profile after signing
-  -S, --enable_docs       Enable UISupportsDocumentBrowser and UIFileSharingEnabled
+  -S, --enable_docs       Enable UISupportsDocumentBrowser
   -M, --min_version       Set MinimumOSVersion in Info.plist
   -E, --rm_extensions     Remove all app extensions (PlugIns/Extensions)
   -W, --rm_watch          Remove watch app from bundle
   -U, --rm_uisd           Remove UISupportedDevices from Info.plist
   -P, --inject_extensions Also inject -l dylibs into app extensions (PlugIns/Extensions)
+  -F, --file_sharing      Enable UIFileSharingEnabled (iTunes file sharing)
+  -H, --promotion         Enable ProMotion (CADisableMinimumFrameDurationOnPhone)
+  -G, --game_mode         Enable Game Mode (GCSupportsGameMode)
+  -u, --rm_url_schemes    Remove CFBundleURLTypes from Info.plist
   -q, --quiet             Quiet operation
   -v, --version           Show version
   -h, --help              Show help

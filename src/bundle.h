@@ -73,5 +73,9 @@ public:
 	bool		m_bRemoveWatchApp;
 	bool		m_bRemoveUISupportedDevices;
 	bool		m_bInjectExtensions;
+	bool		m_bFileSharing;
+	bool		m_bProMotion;
+	bool		m_bGameMode;
+	bool		m_bRemoveURLSchemes;
 	string			m_strAppFolder;
 };

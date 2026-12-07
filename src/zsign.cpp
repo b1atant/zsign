@@ -54,6 +54,10 @@ const struct option options[] = {
 	{"rm_extensions", no_argument, NULL, 'E'},
 	{"rm_watch", no_argument, NULL, 'W'},
 	{"rm_uisd", no_argument, NULL, 'U'},
+	{"file_sharing", no_argument, NULL, 'F'},
+	{"promotion", no_argument, NULL, 'H'},
+	{"game_mode", no_argument, NULL, 'G'},
+	{"rm_url_schemes", no_argument, NULL, 'u'},
 	{"inject_extensions", no_argument, NULL, 'P'},
 	{"help", no_argument, NULL, 'h'},
 	{}
@@ -147,11 +151,15 @@ int usage()
 	ZLog::Print("-q, --quiet\t\tQuiet operation.\n");
 	ZLog::Print("-x, --metadata\t\tExtract metadata and icon to the specified directory.\n");
 	ZLog::Print("-R, --rm_provision\tRemove mobileprovision file after signing.\n");
-	ZLog::Print("-S, --enable_docs\tEnable UISupportsDocumentBrowser and UIFileSharingEnabled.\n");
+	ZLog::Print("-S, --enable_docs\tEnable UISupportsDocumentBrowser.\n");
 	ZLog::Print("-M, --min_version\tSet MinimumOSVersion in Info.plist.\n");
 	ZLog::Print("-E, --rm_extensions\tRemove all app extensions (PlugIns/Extensions).\n");
 	ZLog::Print("-W, --rm_watch\t\tRemove watch app from the bundle.\n");
 	ZLog::Print("-U, --rm_uisd\t\tRemove UISupportedDevices from Info.plist.\n");
+	ZLog::Print("-F, --file_sharing\tEnable UIFileSharingEnabled (iTunes file sharing).\n");
+	ZLog::Print("-H, --promotion\t\tEnable ProMotion (CADisableMinimumFrameDurationOnPhone).\n");
+	ZLog::Print("-G, --game_mode\t\tEnable Game Mode (GCSupportsGameMode).\n");
+	ZLog::Print("-u, --rm_url_schemes\tRemove CFBundleURLTypes from Info.plist.\n");
 	ZLog::Print("-P, --inject_extensions\tAlso inject -l dylibs into app extensions (PlugIns/Extensions).\n");
 	ZLog::Print("-v, --version\t\tShows version.\n");
 	ZLog::Print("-h, --help\t\tShows help (this message).\n");
@@ -177,6 +185,10 @@ int main(int argc, char* argv[])
 	bool bRemoveWatchApp = false;
 	bool bRemoveUISupportedDevices = false;
 	bool bInjectExtensions = false;
+	bool bFileSharing = false;
+	bool bProMotion = false;
+	bool bGameMode = false;
+	bool bRemoveURLSchemes = false;
 	uint32_t uZipLevel = 0;
 
 	string strCertFile;
@@ -197,7 +209,7 @@ int main(int argc, char* argv[])
 
 	int opt = 0;
 	int argslot = -1;
-	while (-1 != (opt = getopt_long(argc, argv, "dfva2LhiqwCRSEWUPc:k:m:o:p:e:b:n:z:l:D:t:r:x:M:I:",
+	while (-1 != (opt = getopt_long(argc, argv, "dfva2LhiqwCRSEWUPFHGuc:k:m:o:p:e:b:n:z:l:D:t:r:x:M:I:",
 		options, &argslot))) {
 		switch (opt) {
 		case 'd':
@@ -294,6 +306,18 @@ int main(int argc, char* argv[])
 			break;
 		case 'P':
 			bInjectExtensions = true;
+			break;
+		case 'F':
+			bFileSharing = true;
+			break;
+		case 'H':
+			bProMotion = true;
+			break;
+		case 'G':
+			bGameMode = true;
+			break;
+		case 'u':
+			bRemoveURLSchemes = true;
 			break;
 		case 'v': {
 			printf("version: %s\n", ZSIGN_VERSION_STR);
@@ -453,6 +477,10 @@ int main(int argc, char* argv[])
 	bundle.m_bRemoveWatchApp = bRemoveWatchApp;
 	bundle.m_bRemoveUISupportedDevices = bRemoveUISupportedDevices;
 	bundle.m_bInjectExtensions = bInjectExtensions;
+	bundle.m_bFileSharing = bFileSharing;
+	bundle.m_bProMotion = bProMotion;
+	bundle.m_bGameMode = bGameMode;
+	bundle.m_bRemoveURLSchemes = bRemoveURLSchemes;
 
 	bool bRet;
 	if (arrProvFiles.size() > 1) {

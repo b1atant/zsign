@@ -16,6 +16,10 @@ ZBundle::ZBundle()
 	m_bRemoveWatchApp = false;
 	m_bRemoveUISupportedDevices = false;
 	m_bInjectExtensions = false;
+	m_bFileSharing = false;
+	m_bProMotion = false;
+	m_bGameMode = false;
+	m_bRemoveURLSchemes = false;
 }
 
 bool ZBundle::FindAppFolder(const string& strFolder, string& strAppFolder)
@@ -725,10 +729,29 @@ void ZBundle::ApplyAppModifications()
 		jvalue jvInfo;
 		jvInfo.read_plist_from_file("%s/Info.plist", m_strAppFolder.c_str());
 		jvInfo["UISupportsDocumentBrowser"] = true;
-		jvInfo["UIFileSharingEnabled"] = true;
 		jvInfo.style_write_plist_to_file("%s/Info.plist", m_strAppFolder.c_str());
 		m_bForceSign = true;
-		ZLog::Print(">>> Enabled documents support\n");
+		ZLog::Print(">>> Enabled document browser\n");
+	}
+
+	if (m_bFileSharing || m_bProMotion || m_bGameMode || m_bRemoveURLSchemes) {
+		jvalue jvInfo;
+		jvInfo.read_plist_from_file("%s/Info.plist", m_strAppFolder.c_str());
+		if (m_bFileSharing) {
+			jvInfo["UIFileSharingEnabled"] = true;
+		}
+		if (m_bProMotion) {
+			jvInfo["CADisableMinimumFrameDurationOnPhone"] = true;
+		}
+		if (m_bGameMode) {
+			jvInfo["GCSupportsGameMode"] = true;
+		}
+		if (m_bRemoveURLSchemes) {
+			jvInfo.erase("CFBundleURLTypes");
+		}
+		jvInfo.style_write_plist_to_file("%s/Info.plist", m_strAppFolder.c_str());
+		m_bForceSign = true;
+		ZLog::Print(">>> Applied Info.plist tweaks\n");
 	}
 
 	if (!m_strMinVersion.empty()) {
