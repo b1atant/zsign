@@ -28,15 +28,21 @@ string ZSign::_DER(const jvalue& data)
 		strOutput.append(1, 1);
 		strOutput.append(1, data.as_bool() ? (char)0xff : (char)0x00);
 	} else if (data.is_int()) {
+		// DER INTEGER: tag, length in bytes, then the value big-endian in as
+		// few bytes as possible, with a leading 0x00 if the top bit is set so
+		// it stays positive.
 		uint64_t uVal = data.as_int64();
-		strOutput.append(1, 0x02);
-		_DERLength(strOutput, uVal);
-
-		uint32_t sLength = (64 - ZUtil::builtin_clzll(uVal) + 7) / 8;
-		sLength *= 8;
+		string strInt;
 		do {
-			strOutput.append(1, (char)(uVal >> (sLength -= 8)));
-		} while (sLength != 0);
+			strInt.insert(0, 1, (char)(uVal & 0xff));
+			uVal >>= 8;
+		} while (uVal != 0);
+		if (strInt[0] & 0x80) {
+			strInt.insert(0, 1, '\0');
+		}
+		strOutput.append(1, 0x02);
+		_DERLength(strOutput, strInt.size());
+		strOutput += strInt;
 	} else if (data.is_string()) {
 		string strVal = data.as_cstr();
 		strOutput.append(1, 0x0c);
