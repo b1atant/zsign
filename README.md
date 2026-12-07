@@ -133,6 +133,8 @@ Options:
   -H, --promotion         Enable ProMotion (CADisableMinimumFrameDurationOnPhone)
   -G, --game_mode         Enable Game Mode (GCSupportsGameMode)
   -u, --rm_url_schemes    Remove CFBundleURLTypes from Info.plist
+  -A, --appearance        Force light or dark mode: light | dark (UIUserInterfaceStyle)
+  -g, --liquid_glass      Turn Liquid Glass on or off: on | off (UIDesignRequiresCompatibility)
   -q, --quiet             Quiet operation
   -v, --version           Show version
   -h, --help              Show help

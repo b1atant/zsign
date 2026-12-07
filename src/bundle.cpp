@@ -689,19 +689,21 @@ bool ZBundle::ModifyBundleInfo(const string& strBundleId, const string& strBundl
 		jvInfo["CFBundleName"] = strNewDisplayName;
 		jvInfo["CFBundleDisplayName"] = strNewDisplayName;
 
-		jvalue jvInfoStrings;
-		if (jvInfoStrings.read_plist_from_file("%s/zh_CN.lproj/InfoPlist.strings", m_strAppFolder.c_str())) {
-			jvInfoStrings["CFBundleName"] = strNewDisplayName;
-			jvInfoStrings["CFBundleDisplayName"] = strNewDisplayName;
-			jvInfoStrings.style_write_plist_to_file("%s/zh_CN.lproj/InfoPlist.strings", m_strAppFolder.c_str());
-		}
-
-		jvInfoStrings.clear();
-		if (jvInfoStrings.read_plist_from_file("%s/zh-Hans.lproj/InfoPlist.strings", m_strAppFolder.c_str())) {
-			jvInfoStrings["CFBundleName"] = strNewDisplayName;
-			jvInfoStrings["CFBundleDisplayName"] = strNewDisplayName;
-			jvInfoStrings.style_write_plist_to_file("%s/zh-Hans.lproj/InfoPlist.strings", m_strAppFolder.c_str());
-		}
+		// A localized name in <lang>.lproj/InfoPlist.strings wins over Info.plist,
+		// so rename the app in every language it ships.
+		ZFile::EnumFolder(m_strAppFolder.c_str(), false, NULL, [&](bool bFolder, const string& strPath) {
+			const string strExt = ".lproj";
+			if (bFolder && strPath.size() > strExt.size() &&
+				0 == strPath.compare(strPath.size() - strExt.size(), strExt.size(), strExt)) {
+				jvalue jvInfoStrings;
+				if (jvInfoStrings.read_plist_from_file("%s/InfoPlist.strings", strPath.c_str())) {
+					jvInfoStrings["CFBundleName"] = strNewDisplayName;
+					jvInfoStrings["CFBundleDisplayName"] = strNewDisplayName;
+					jvInfoStrings.style_write_plist_to_file("%s/InfoPlist.strings", strPath.c_str());
+				}
+			}
+			return false;
+		});
 
 #ifdef _WIN32
 		strOldDisplayName = ic.U82A(strOldDisplayName);
@@ -734,7 +736,7 @@ void ZBundle::ApplyAppModifications()
 		ZLog::Print(">>> Enabled document browser\n");
 	}
 
-	if (m_bFileSharing || m_bProMotion || m_bGameMode || m_bRemoveURLSchemes) {
+	if (m_bFileSharing || m_bProMotion || m_bGameMode || m_bRemoveURLSchemes || !m_strAppearance.empty() || !m_strLiquidGlass.empty()) {
 		jvalue jvInfo;
 		jvInfo.read_plist_from_file("%s/Info.plist", m_strAppFolder.c_str());
 		if (m_bFileSharing) {
@@ -748,6 +750,13 @@ void ZBundle::ApplyAppModifications()
 		}
 		if (m_bRemoveURLSchemes) {
 			jvInfo.erase("CFBundleURLTypes");
+		}
+		if (!m_strAppearance.empty()) {
+			jvInfo["UIUserInterfaceStyle"] = ("dark" == m_strAppearance) ? "Dark" : "Light";
+		}
+		if (!m_strLiquidGlass.empty()) {
+			// true keeps the pre-iOS 26 look; false asks for Liquid Glass.
+			jvInfo["UIDesignRequiresCompatibility"] = ("off" == m_strLiquidGlass);
 		}
 		jvInfo.style_write_plist_to_file("%s/Info.plist", m_strAppFolder.c_str());
 		m_bForceSign = true;

@@ -58,6 +58,8 @@ const struct option options[] = {
 	{"promotion", no_argument, NULL, 'H'},
 	{"game_mode", no_argument, NULL, 'G'},
 	{"rm_url_schemes", no_argument, NULL, 'u'},
+	{"appearance", required_argument, NULL, 'A'},
+	{"liquid_glass", required_argument, NULL, 'g'},
 	{"inject_extensions", no_argument, NULL, 'P'},
 	{"help", no_argument, NULL, 'h'},
 	{}
@@ -160,6 +162,8 @@ int usage()
 	ZLog::Print("-H, --promotion\t\tEnable ProMotion (CADisableMinimumFrameDurationOnPhone).\n");
 	ZLog::Print("-G, --game_mode\t\tEnable Game Mode (GCSupportsGameMode).\n");
 	ZLog::Print("-u, --rm_url_schemes\tRemove CFBundleURLTypes from Info.plist.\n");
+	ZLog::Print("-A, --appearance\tForce light or dark mode (UIUserInterfaceStyle). Use light or dark.\n");
+	ZLog::Print("-g, --liquid_glass\tTurn Liquid Glass on or off (UIDesignRequiresCompatibility). Use on or off.\n");
 	ZLog::Print("-P, --inject_extensions\tAlso inject -l dylibs into app extensions (PlugIns/Extensions).\n");
 	ZLog::Print("-v, --version\t\tShows version.\n");
 	ZLog::Print("-h, --help\t\tShows help (this message).\n");
@@ -189,6 +193,8 @@ int main(int argc, char* argv[])
 	bool bProMotion = false;
 	bool bGameMode = false;
 	bool bRemoveURLSchemes = false;
+	string strAppearance;
+	string strLiquidGlass;
 	uint32_t uZipLevel = 0;
 
 	string strCertFile;
@@ -209,7 +215,7 @@ int main(int argc, char* argv[])
 
 	int opt = 0;
 	int argslot = -1;
-	while (-1 != (opt = getopt_long(argc, argv, "dfva2LhiqwCRSEWUPFHGuc:k:m:o:p:e:b:n:z:l:D:t:r:x:M:I:",
+	while (-1 != (opt = getopt_long(argc, argv, "dfva2LhiqwCRSEWUPFHGuA:g:c:k:m:o:p:e:b:n:z:l:D:t:r:x:M:I:",
 		options, &argslot))) {
 		switch (opt) {
 		case 'd':
@@ -319,6 +325,12 @@ int main(int argc, char* argv[])
 		case 'u':
 			bRemoveURLSchemes = true;
 			break;
+		case 'A':
+			strAppearance = optarg;
+			break;
+		case 'g':
+			strLiquidGlass = optarg;
+			break;
 		case 'v': {
 			printf("version: %s\n", ZSIGN_VERSION_STR);
 			return 0;
@@ -363,6 +375,15 @@ int main(int argc, char* argv[])
 			ZLog::ErrorV(">>> Invalid dylib file! Not a valid Mach-O format. %s\n", strDylibFile.c_str());
 			return -1;
 		}
+	}
+
+	if (!strAppearance.empty() && strAppearance != "light" && strAppearance != "dark") {
+		ZLog::ErrorV(">>> Invalid appearance! Use light or dark. %s\n", strAppearance.c_str());
+		return -1;
+	}
+	if (!strLiquidGlass.empty() && strLiquidGlass != "on" && strLiquidGlass != "off") {
+		ZLog::ErrorV(">>> Invalid liquid glass value! Use on or off. %s\n", strLiquidGlass.c_str());
+		return -1;
 	}
 
 	if (!strIconFile.empty()) {
@@ -481,6 +502,8 @@ int main(int argc, char* argv[])
 	bundle.m_bProMotion = bProMotion;
 	bundle.m_bGameMode = bGameMode;
 	bundle.m_bRemoveURLSchemes = bRemoveURLSchemes;
+	bundle.m_strAppearance = strAppearance;
+	bundle.m_strLiquidGlass = strLiquidGlass;
 
 	bool bRet;
 	if (arrProvFiles.size() > 1) {

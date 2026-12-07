@@ -77,5 +77,7 @@ public:
 	bool		m_bProMotion;
 	bool		m_bGameMode;
 	bool		m_bRemoveURLSchemes;
+	string		m_strAppearance;	// "light", "dark" or empty
+	string		m_strLiquidGlass;	// "on", "off" or empty
 	string			m_strAppFolder;
 };
