@@ -363,6 +363,11 @@ bool ZBundle::SignNode(jvalue& jvNode)
 		strBaseFolder += strFolder;
 	}
 
+	if (string::npos != strBundleExe.find_first_of("/\\")) { // must stay inside the bundle
+		ZLog::ErrorV(">>> Invalid CFBundleExecutable! %s\n", strBundleExe.c_str());
+		return false;
+	}
+
 	string strExePath = strBaseFolder + "/" + strBundleExe;
 	ZLog::PrintV(">>> SignFolder: %s, (%s)\n", ("/" == strFolder) ? ZUtil::GetBaseName(m_strAppFolder.c_str()) : strFolder.c_str(), strBundleExe.c_str());
 
@@ -631,7 +636,9 @@ bool ZBundle::ChangeAppIcon()
 	});
 
 	if (arrIconFiles.empty()) { // declared but missing on disk
-		arrIconFiles.push_back(m_strAppFolder + "/" + arrIconNames[0] + "@2x.png");
+		// base name only: the app chooses this name and must not escape its folder
+		string strIconName = arrIconNames[0];
+		arrIconFiles.push_back(m_strAppFolder + "/" + ZUtil::GetBaseName(strIconName.c_str()) + "@2x.png");
 	}
 
 	int nReplaced = 0;

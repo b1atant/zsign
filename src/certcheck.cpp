@@ -462,7 +462,8 @@ static OCSPResult PerformOCSP(X509* cert, X509* issuer)
 	if (!cert || !issuer) { result.errorDetail = "Missing certificate or issuer"; return result; }
 
 	string ocspHost, ocspPort, ocspPath;
-	if (!ExtractOCSPUrl(cert, ocspHost, ocspPort, ocspPath)) {
+	// The URL comes from the file being checked, so only ever connect to Apple.
+	if (!ExtractOCSPUrl(cert, ocspHost, ocspPort, ocspPath) || ocspHost != "ocsp.apple.com" || ocspPort != "80") {
 		ocspHost = "ocsp.apple.com";
 		ocspPort = "80";
 		ocspPath = "/ocsp03-wwdr01";
